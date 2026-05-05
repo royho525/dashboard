@@ -1,56 +1,81 @@
 "use client";
 
 import { Label, Pie, PieChart } from "recharts";
+
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "./ui/chart";
+
 import { TrendingUp } from "lucide-react";
 
 const chartConfig = {
-  visitors: {
-    label: "Visitors",
+  sales: {
+    label: "Sales",
   },
-  chrome: {
-    label: "Chrome",
+  shirts: {
+    label: "Shirts",
     color: "var(--chart-1)",
   },
-  safari: {
-    label: "Safari",
+  pants: {
+    label: "Pants",
     color: "var(--chart-2)",
   },
-  firefox: {
-    label: "Firefox",
+  dresses: {
+    label: "Dresses",
     color: "var(--chart-3)",
   },
-  edge: {
-    label: "Edge",
+  jackets: {
+    label: "Jackets",
     color: "var(--chart-4)",
   },
-  other: {
-    label: "Other",
+  accessories: {
+    label: "Accessories",
     color: "var(--chart-5)",
   },
 } satisfies ChartConfig;
 
-const chartData = [
-  { browser: "chrome", visitors: 275, fill: "var(--color-chrome)" },
-  { browser: "safari", visitors: 200, fill: "var(--color-safari)" },
-  { browser: "firefox", visitors: 287, fill: "var(--color-firefox)" },
-  { browser: "edge", visitors: 173, fill: "var(--color-edge)" },
-  { browser: "other", visitors: 190, fill: "var(--color-other)" },
+const defaultChartData = [
+  { product: "shirts", total: 320, fill: "var(--color-shirts)" },
+  { product: "pants", total: 280, fill: "var(--color-pants)" },
+  { product: "dresses", total: 200, fill: "var(--color-dresses)" },
+  { product: "jackets", total: 250, fill: "var(--color-jackets)" },
+  { product: "accessories", total: 150, fill: "var(--color-accessories)" },
 ];
 
-const AppPieChart = () => {
+interface AppPieChartProps {
+  data?: Array<{ product: string; total: number; fill: string }>;
 
+  title?: string;
+
+  totalLabel?: string;
+
+  trendText?: string;
+
+  description?: string;
+}
+
+const AppPieChart = ({
+  data = defaultChartData,
+
+  title = "Clothing Sales",
+
+  totalLabel = "Sales",
+
+  trendText = "Trending up by 8.3% this month",
+
+  description = "Showing total sales by clothing category",
+}: AppPieChartProps) => {
   // If you don't use React compiler use useMemo hook to improve performance
-  const totalVisitors = chartData.reduce((acc, curr) => acc + curr.visitors, 0);
-  
+
+  const totalVisitors = data.reduce((acc, curr) => acc + curr.total, 0);
+
   return (
     <div className="">
-      <h1 className="text-lg font-medium mb-6">Browser Usage</h1>
+      <h1 className="text-lg font-medium mb-6">{title}</h1>
+
       <ChartContainer
         config={chartConfig}
         className="mx-auto aspect-square max-h-[250px]"
@@ -60,10 +85,11 @@ const AppPieChart = () => {
             cursor={false}
             content={<ChartTooltipContent hideLabel />}
           />
+
           <Pie
-            data={chartData}
-            dataKey="visitors"
-            nameKey="browser"
+            data={data}
+            dataKey="total"
+            nameKey="product"
             innerRadius={60}
             strokeWidth={5}
           >
@@ -84,12 +110,13 @@ const AppPieChart = () => {
                       >
                         {totalVisitors.toLocaleString()}
                       </tspan>
+
                       <tspan
                         x={viewBox.cx}
                         y={(viewBox.cy || 0) + 24}
                         className="fill-muted-foreground"
                       >
-                        Visitors
+                        {totalLabel}
                       </tspan>
                     </text>
                   );
@@ -99,13 +126,13 @@ const AppPieChart = () => {
           </Pie>
         </PieChart>
       </ChartContainer>
+
       <div className="mt-4 flex flex-col gap-2 items-center">
         <div className="flex items-center gap-2 font-medium leading-none">
-          Trending up by 5.2% this month <TrendingUp className="h-4 w-4 text-green-500" />
+          {trendText} <TrendingUp className="h-4 w-4 text-green-500" />
         </div>
-        <div className="leading-none text-muted-foreground">
-          Showing total visitors for the last 6 months
-        </div>
+
+        <div className="leading-none text-muted-foreground">{description}</div>
       </div>
     </div>
   );

@@ -13,15 +13,19 @@ import {
 import { cn } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 
 export type Payment = {
   id: string;
   amount: number;
-  username: string;
-  email: string;
   status: "pending" | "processing" | "success" | "failed";
+  userId: string;
+  // Struct lại user để khớp với include của Prisma
+  user: {
+    fullName: string;
+    email: string;
+  };
 };
-
 export const columns: ColumnDef<Payment>[] = [
   {
     id: "select",
@@ -42,11 +46,11 @@ export const columns: ColumnDef<Payment>[] = [
     ),
   },
   {
-    accessorKey: "username",
+    accessorKey: "user.fullName",
     header: "User",
   },
   {
-    accessorKey: "email",
+    accessorKey: "user.email",
     header: ({ column }) => {
       return (
         <Button
@@ -113,7 +117,9 @@ export const columns: ColumnDef<Payment>[] = [
               Copy payment ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>View customer</DropdownMenuItem>
+            <DropdownMenuItem>
+              <Link href={`/users/${payment.userId}`}>View customer</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem>View payment details</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
